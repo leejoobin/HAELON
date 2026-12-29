@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAELON</title>
+<script>if(window.self!==window.top)document.documentElement.classList.add("framed")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#000}
+body{background:#000;color:#fff;font-family:Inter,"Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+.bar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;mix-blend-mode:difference;color:#fff;font-size:14px;letter-spacing:.02em;pointer-events:none}
+.bar a{color:inherit;text-decoration:none;pointer-events:auto}
+.framed .bar{display:none}
+main img{display:block;width:100%;height:auto}
+#end{position:relative;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+#end .k{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#end .t{font-size:clamp(22px,2.2vw,40px);font-weight:500}
+#end .t b{color:#E0201B;font-weight:600}
+#end .track{width:min(360px,60vw);height:2px;background:rgba(255,255,255,.15);overflow:hidden}
+#end .fill{height:100%;width:100%;background:#E0201B;transform-origin:left;transform:scaleX(0)}
+#end .h{font-size:13px;color:rgba(255,255,255,.45)}
+#end a{color:inherit}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:20}
+#veil.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="bar"><a href="https://leejoobin.github.io/portfolio/">← Portfolio</a><span>HAELON</span></div>
+<main>
+<img src="img/01.webp" width="1920" height="1126" alt="" fetchpriority="high">
+<img src="img/02.webp" width="1920" height="892" alt="" loading="lazy" decoding="async">
+<img src="img/03.webp" width="1920" height="2382" alt="" loading="lazy" decoding="async">
+<img src="img/04.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+<img src="img/05.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+<img src="img/06.webp" width="1920" height="1281" alt="" loading="lazy" decoding="async">
+<img src="img/07.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+<img src="img/08.webp" width="1920" height="3160" alt="" loading="lazy" decoding="async">
+<img src="img/09.webp" width="1920" height="2284" alt="" loading="lazy" decoding="async">
+<img src="img/10.webp" width="1920" height="960" alt="" loading="lazy" decoding="async">
+</main>
+<section id="end">
+  <p class="k">Next</p>
+  <p class="t"><b>HAELON</b> 웹사이트로 이동합니다</p>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <p class="h">끝까지 스크롤하면 자동으로 넘어가요 · <a href="https://leejoobin.github.io/portfolio/haelon.html" id="go">바로 이동</a></p>
+</section>
+<div id="veil"></div>
+<script>
+(function(){
+  var TARGET='https://leejoobin.github.io/portfolio/haelon.html', end=document.getElementById('end'), fill=document.getElementById('fill'), veil=document.getElementById('veil'), gone=false;
+  function go(){ if(gone) return; gone=true; veil.classList.add('on'); setTimeout(function(){ location.replace(TARGET); },450); }
+  function tick(){
+    var r=end.getBoundingClientRect(), vh=window.innerHeight;
+    var p=Math.max(0,Math.min(1,(vh-r.top)/vh));
+    fill.style.transform='scaleX('+p+')';
+    if(p>=0.985) go();
+  }
+  document.getElementById('go').addEventListener('click',function(e){e.preventDefault();go();});
+  window.addEventListener('scroll',tick,{passive:true});
+  window.addEventListener('resize',tick);
+  window.addEventListener('pageshow',function(ev){ if(ev.persisted){ gone=false; veil.classList.remove('on'); window.scrollBy(0,-window.innerHeight*.6); } });
+  tick();
+})();
+</script>
+</body>
+</html>
