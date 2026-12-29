@@ -58,7 +58,7 @@ main img,main video{display:block;width:100%;height:auto;background:#000}
 <script>
 (function(){
   var TARGET='https://leejoobin.github.io/portfolio/haelon.html', end=document.getElementById('end'), fill=document.getElementById('fill'), veil=document.getElementById('veil'), gone=false;
-  function go(){ if(gone) return; gone=true; veil.classList.add('on'); setTimeout(function(){ try{ if(window.top!==window.self){ window.top.location.assign(TARGET); return; } }catch(e){} location.replace(TARGET); },450); }
+  function go(){ if(gone) return; gone=true; veil.classList.add('on'); setTimeout(function(){ location.replace(TARGET); },450); }
   function tick(){
     var r=end.getBoundingClientRect(), vh=window.innerHeight;
     var p=Math.max(0,Math.min(1,(vh-r.top)/vh));
