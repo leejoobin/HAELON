@@ -26,8 +26,13 @@ main img,main video{display:block;width:100%;height:auto;background:#000}
 #end .t b{color:#E0201B;font-weight:600}
 #end .track{width:min(360px,60vw);height:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #end .fill{height:100%;width:100%;background:#E0201B;transform-origin:left;transform:scaleX(0)}
-#end .h{font-size:13px;color:rgba(255,255,255,.45)}
-#end a{color:inherit}
+#end .h{font-size:15px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
+#end .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+#end .btns button,#end .btns a{font:500 15px/1 Inter,"Noto Sans KR",sans-serif;padding:15px 24px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;text-decoration:none;cursor:pointer}
+#end .btns a{background:#E0201B;border-color:#E0201B}
+#end .btns button:hover{border-color:#fff}
+#end .btns :focus-visible{outline:2px solid #fff;outline-offset:3px}
+#end.stayed #stay,#end.stayed .track{display:none}
 #veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:20}
 #veil.on{opacity:1}
 </style>
@@ -52,24 +57,32 @@ main img,main video{display:block;width:100%;height:auto;background:#000}
   <p class="k">Next</p>
   <p class="t"><b>HAELON</b> 웹사이트로 이동합니다</p>
   <div class="track"><div class="fill" id="fill"></div></div>
-  <p class="h">끝까지 스크롤하면 자동으로 넘어가요 · <a href="https://leejoobin.github.io/portfolio/haelon.html" id="go">바로 이동</a></p>
+  <p class="h" id="msg" aria-live="polite">잠시 후 자동으로 넘어가요</p>
+  <div class="btns"><button type="button" id="stay">이 페이지에 머무르기</button><a href="https://leejoobin.github.io/portfolio/haelon.html" id="go">바로 이동 →</a></div>
 </section>
 <div id="veil"></div>
 <script>
 (function(){
-  var TARGET='https://leejoobin.github.io/portfolio/haelon.html', end=document.getElementById('end'), fill=document.getElementById('fill'), veil=document.getElementById('veil'), gone=false;
-  function go(){ if(gone) return; gone=true; veil.classList.add('on'); setTimeout(function(){ location.replace(TARGET); },450); }
-  function tick(){
-    var r=end.getBoundingClientRect(), vh=window.innerHeight;
-    var p=Math.max(0,Math.min(1,(vh-r.top)/vh));
-    fill.style.transform='scaleX('+p+')';
-    if(p>=0.985) go();
+  var TARGET='https://leejoobin.github.io/portfolio/haelon.html', WAIT=5000, $=function(i){return document.getElementById(i);};
+  var end=$('end'), fill=$('fill'), veil=$('veil'), msg=$('msg');
+  var gone=false, stayed=false, left=WAIT, last=0, raf=0;
+  function go(){ if(gone) return; gone=true; stop(); veil.classList.add('on'); setTimeout(function(){ location.replace(TARGET); },450); }
+  function draw(){ fill.style.transform='scaleX('+(1-left/WAIT)+')'; msg.textContent=stayed?'이 페이지에 머물러요. 원할 때 이동하세요':left<WAIT?Math.ceil(left/1000)+'초 후 자동으로 넘어가요':'잠시 후 자동으로 넘어가요'; }
+  function stop(){ cancelAnimationFrame(raf); raf=0; last=0; }
+  function step(t){ if(last) left=Math.max(0,left-Math.min(100,t-last)); last=t; draw(); if(left<=0) go(); else raf=requestAnimationFrame(step); }
+  // Count down only while the ending screen is fully in view; scrolling back up cancels it.
+  function check(){
+    if(gone||stayed) return;
+    var vh=window.innerHeight, seen=(vh-end.getBoundingClientRect().top)/vh;
+    if(seen>=0.97){ if(!raf) raf=requestAnimationFrame(step); }
+    else if(raf||left<WAIT){ stop(); left=WAIT; draw(); }
   }
-  document.getElementById('go').addEventListener('click',function(e){e.preventDefault();go();});
-  window.addEventListener('scroll',tick,{passive:true});
-  window.addEventListener('resize',tick);
-  window.addEventListener('pageshow',function(ev){ if(ev.persisted){ gone=false; veil.classList.remove('on'); window.scrollBy(0,-window.innerHeight*.6); } });
-  tick();
+  $('go').addEventListener('click',function(e){ e.preventDefault(); go(); });
+  $('stay').addEventListener('click',function(){ if(gone) return; stayed=true; stop(); end.classList.add('stayed'); draw(); $('go').focus({preventScroll:true}); });
+  window.addEventListener('scroll',check,{passive:true});
+  window.addEventListener('resize',check);
+  window.addEventListener('pageshow',function(ev){ if(ev.persisted){ gone=false; left=WAIT; veil.classList.remove('on'); draw(); window.scrollBy(0,-window.innerHeight*.6); } });
+  check();
 })();
 </script>
 <script>
